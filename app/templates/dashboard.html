@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R.O.D.S. — Real-Time Object Detection & Identity Recognition</title>
+    
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #060814;
+            --surface-color: rgba(17, 24, 39, 0.6);
+            --surface-hover: rgba(31, 41, 55, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --accent-purple: #a855f7;
+            --accent-purple-glow: rgba(168, 85, 247, 0.4);
+            --accent-cyan: #06b6d4;
+            --accent-cyan-glow: rgba(6, 182, 212, 0.4);
+            --accent-green: #10b981;
+            --accent-green-glow: rgba(16, 185, 129, 0.4);
+            --accent-red: #ef4444;
+            --accent-red-glow: rgba(239, 68, 68, 0.4);
+            --font-main: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(168, 85, 247, 0.12) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, rgba(6, 182, 212, 0.12) 0px, transparent 50%),
+                radial-gradient(at 50% 50%, rgba(16, 185, 129, 0.05) 0px, transparent 60%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* ── Header ──────────────────────────────── */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 2.5rem;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 2.25rem;
+            height: 2.25rem;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: #fff;
+            box-shadow: 0 0 15px var(--accent-purple-glow);
+        }
+
+        .logo-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            background: linear-gradient(to right, #ffffff, #d1d5db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-title p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            padding: 0.4rem 0.8rem;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--accent-green);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-green);
+            animation: pulse 1.8s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            100% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 12px var(--accent-green); }
+        }
+
+        /* ── Main Layout ────────────────────────── */
+        .container {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 1.5rem;
+            padding: 1.5rem 2.5rem;
+            flex-grow: 1;
+            max-width: 1800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--surface-color);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* ── Controls & Inputs ──────────────────── */
+        select, input[type="text"], input[type="file"] {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            color: #fff;
+            padding: 0.5rem 0.8rem;
+            font-family: var(--font-main);
+            font-size: 0.85rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        select:focus, input[type="text"]:focus {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 8px rgba(168, 85, 247, 0.25);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+            border: none;
+            border-radius: 0.5rem;
+            color: #fff;
+            padding: 0.52rem 1.2rem;
+            font-family: var(--font-main);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            box-shadow: 0 4px 12px rgba(168, 85, 247, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--accent-red), #991b1b);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid var(--border-color);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(55, 65, 81, 0.8);
+            box-shadow: none;
+        }
+
+        /* ── Live Stream Viewer ─────────────────── */
+        .viewport-wrapper {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .live-feed-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .viewport-overlay {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            padding: 0.35rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-left: 3px solid var(--accent-cyan);
+            letter-spacing: 0.05em;
+        }
+
+        /* ── Real-Time Alerts Feed ──────────────── */
+        .alerts-feed-wrapper {
+            flex-grow: 1;
+            height: 480px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding-right: 0.25rem;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .alert-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 0.5rem;
+            padding: 0.85rem;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: slideIn 0.3s ease forwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .alert-card.new {
+            background: rgba(168, 85, 247, 0.08);
+            border-color: rgba(168, 85, 247, 0.25);
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.15);
+        }
+
+        .alert-avatar {
+            width: 2.75rem;
+            height: 2.75rem;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            border: 1px solid var(--border-color);
+            color: var(--accent-purple);
+        }
+
+        .alert-avatar.unknown {
+            color: var(--accent-red);
+            background: rgba(239, 68, 68, 0.05);
+            border-color: rgba(239, 68, 68, 0.1);
+        }
+
+        .alert-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .alert-meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .alert-label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #fff;
+        }
+
+        .alert-badge {
+            padding: 0.2rem 0.5rem;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-known {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--accent-green);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .badge-unknown {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--accent-red);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* ── Tabs & Sub Panels ──────────────────── */
+        .panel-container {
+            grid-column: 1 / span 2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1200px) {
+            .panel-container {
+                grid-template-columns: 1fr;
+                grid-column: 1;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .table-wrapper {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.8);
+            color: var(--text-secondary);
+            font-weight: 600;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .camera-actions-cell {
+            display: flex;
+            gap: 0.4rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border-color);
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--accent-green);
+        }
+        
+        .toast-error {
+            border-left: 4px solid var(--accent-red);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-section">
+            <div class="logo-icon">R</div>
+            <div class="logo-title">
+                <h1>R.O.D.S.</h1>
+                <p>Real-Time Object Detection System</p>
+            </div>
+        </div>
+        <div class="system-status">
+            <div class="status-dot"></div>
+            <span>Surveillance Node Active</span>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- Live Video Viewport -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-cyan);"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    Live Operations Stream
+                </div>
+                <div class="card-actions">
+                    <select id="camera-selector" onchange="switchActiveCamera()">
+                        <option value="">-- No Active Feed --</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="viewport-wrapper">
+                <div id="viewport-overlay-text" class="viewport-overlay" style="display: none;">NO FEED SELECTED</div>
+                <img id="live-stream-img" class="live-feed-img" src="" alt="" style="display: none;">
+                <div id="stream-placeholder" style="color: var(--text-secondary); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    <p style="font-size: 0.95rem;">Select an active camera feed from the dropdown to start streaming</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-Time Alerts Feed -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-purple);"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    Real-Time Security Feed
+                </div>
+                <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="clearAlertsFeed()">Clear UI Feed</button>
+            </div>
+            
+            <div id="alerts-feed" class="alerts-feed-wrapper">
+                <!-- Dynamic alerts populated via WebSocket -->
+                <div id="no-alerts-placeholder" style="color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 0.5rem; text-align: center;">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    <p style="font-size: 0.85rem;">Listening for camera events...<br>Detections will stream here instantly.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Configuration Panels -->
+        <div class="panel-container">
+            
+            <!-- Camera Administration -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Camera Registry Manager</div>
+                </div>
+                
+                <form id="add-camera-form" onsubmit="registerCamera(event)" style="display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 0.5rem; align-items: flex-end;">
+                    <div class="form-group">
+                        <label for="cam-name">Camera Name</label>
+                        <input id="cam-name" type="text" placeholder="e.g. Lobby Entrance" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cam-url">Stream URL / Port Index</label>
+                        <input id="cam-url" type="text" placeholder="e.g. 0 or rtsp://..." required>
+                    </div>
+                    <button type="submit" class="btn" style="margin-bottom: 1rem;">Add Node</button>
+                </form>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Source URL</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="camera-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Face Enrollment & Settings -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Identity Registry (Enroll Face)</div>
+                </div>
+                
+                <form id="enroll-form" onsubmit="enrollIdentity(event)" style="display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 0.5rem; align-items: flex-end;">
+                    <div class="form-group">
+                        <label for="subject-name">Subject Name</label>
+                        <input id="subject-name" type="text" placeholder="e.g. John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subject-file">Frontal Image Upload</label>
+                        <input id="subject-file" type="file" accept="image/*" required>
+                    </div>
+                    <button type="submit" class="btn" style="margin-bottom: 1rem;">Enroll Face</button>
+                </form>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Image Path</th>
+                                <th>Enrolled Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="identity-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Database Historical Alert Logs -->
+            <div class="card" style="grid-column: 1 / span 2;">
+                <div class="card-header">
+                    <div class="card-title">Historical Alarm Registry</div>
+                    <button class="btn btn-secondary" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;" onclick="loadAlertHistory()">Refresh Log</button>
+                </div>
+                <div class="table-wrapper" style="max-height: 250px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Camera</th>
+                                <th>Target Result</th>
+                                <th>Confidence</th>
+                                <th>Bounding Box</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let wsConn = null;
+
+        // Initialize App
+        window.addEventListener('load', () => {
+            loadCameras();
+            loadIdentities();
+            loadAlertHistory();
+            initWebSocket();
+        });
+
+        // Initialize Alerts WebSocket
+        function initWebSocket() {
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${wsProtocol}//${window.location.host}/api/alerts/ws`;
+            
+            wsConn = new WebSocket(wsUrl);
+            
+            wsConn.onopen = () => {
+                console.log('WebSocket alerts channel connected.');
+            };
+
+            wsConn.onmessage = (event) => {
+                const alertData = JSON.parse(event.data);
+                displayLiveAlert(alertData);
+            };
+
+            wsConn.onclose = () => {
+                console.warn('WebSocket channel closed. Reconnecting in 5 seconds...');
+                setTimeout(initWebSocket, 5000);
+            };
+
+            wsConn.onerror = (err) => {
+                console.error('WebSocket connection error:', err);
+            };
+        }
+
+        // Display alerts in live feed
+        function displayLiveAlert(alert) {
+            const feed = document.getElementById('alerts-feed');
+            const placeholder = document.getElementById('no-alerts-placeholder');
+            if (placeholder) placeholder.style.display = 'none';
+
+            const card = document.createElement('div');
+            card.className = 'alert-card new';
+            
+            const isUnknown = alert.label.toLowerCase() === 'unknown';
+            const avatarChar = alert.label.substring(0, 1).toUpperCase();
+            
+            card.innerHTML = `
+                <div class="alert-avatar ${isUnknown ? 'unknown' : ''}">
+                    ${isUnknown ? '?' : avatarChar}
+                </div>
+                <div class="alert-details">
+                    <div class="alert-label">${alert.label}</div>
+                    <div class="alert-meta">
+                        <span>Cam: <strong>${alert.camera ? alert.camera.name : alert.camera_id}</strong></span>
+                        <span>Conf: <strong>${(alert.confidence * 100).toFixed(0)}%</strong></span>
+                    </div>
+                </div>
+                <div>
+                    <span class="alert-badge ${isUnknown ? 'badge-unknown' : 'badge-known'}">
+                        ${isUnknown ? 'unverified' : 'secure match'}
+                    </span>
+                </div>
+            `;
+            
+            feed.prepend(card);
+            
+            // Remove 'new' pulse glow after 2 seconds
+            setTimeout(() => {
+                card.classList.remove('new');
+            }, 2000);
+
+            // Limit UI logs to last 20
+            if (feed.children.length > 20) {
+                feed.removeChild(feed.lastChild);
+            }
+        }
+
+        function clearAlertsFeed() {
+            const feed = document.getElementById('alerts-feed');
+            feed.innerHTML = `
+                <div id="no-alerts-placeholder" style="color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 0.5rem; text-align: center;">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    <p style="font-size: 0.85rem;">Listening for camera events...<br>Detections will stream here instantly.</p>
+                </div>
+            `;
+        }
+
+        // Live Feed selector
+        function switchActiveCamera() {
+            const selector = document.getElementById('camera-selector');
+            const camId = selector.value;
+            const img = document.getElementById('live-stream-img');
+            const placeholder = document.getElementById('stream-placeholder');
+            const overlayText = document.getElementById('viewport-overlay-text');
+
+            if (!camId) {
+                img.src = "";
+                img.style.display = 'none';
+                placeholder.style.display = 'flex';
+                overlayText.style.display = 'none';
+                return;
+            }
+
+            img.src = `${API_BASE}/api/alerts/streams/${camId}`;
+            img.style.display = 'block';
+            placeholder.style.display = 'none';
+            
+            const selectedText = selector.options[selector.selectedIndex].text;
+            overlayText.innerText = `FEED ACTIVE: ${selectedText.toUpperCase()}`;
+            overlayText.style.display = 'block';
+        }
+
+        // Cameras operations
+        async function loadCameras() {
+            try {
+                const res = await fetch(`${API_BASE}/api/cameras/`);
+                const data = await res.json();
+                
+                // Update stream selector
+                const selector = document.getElementById('camera-selector');
+                const prevVal = selector.value;
+                selector.innerHTML = '<option value="">-- No Active Feed --</option>';
+                
+                // Update table
+                const tableBody = document.getElementById('camera-table-body');
+                tableBody.innerHTML = '';
+                
+                data.forEach(cam => {
+                    // Populate selector
+                    if (cam.is_active) {
+                        const opt = document.createElement('option');
+                        opt.value = cam.id;
+                        opt.textContent = cam.name;
+                        selector.appendChild(opt);
+                    }
+                    
+                    // Populate table
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${cam.name}</strong></td>
+                        <td style="color: var(--accent-cyan); font-family: monospace;">${cam.stream_url}</td>
+                        <td>
+                            <span class="alert-badge ${cam.is_active ? 'badge-known' : 'badge-unknown'}" style="font-size: 0.65rem;">
+                                ${cam.is_active ? 'active' : 'idle'}
+                            </span>
+                        </td>
+                        <td class="camera-actions-cell">
+                            <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="toggleCamera(${cam.id}, ${cam.is_active})">
+                                ${cam.is_active ? 'Stop' : 'Start'}
+                            </button>
+                            <button class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="deleteCamera(${cam.id})">
+                                Remove
+                            </button>
+                        </td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+
+                if (prevVal) {
+                    selector.value = prevVal;
+                }
+            } catch (err) {
+                showToast("Failed to load cameras list.", "error");
+            }
+        }
+
+        async function registerCamera(event) {
+            event.preventDefault();
+            const name = document.getElementById('cam-name').value;
+            const stream_url = document.getElementById('cam-url').value;
+
+            try {
+                const res = await fetch(`${API_BASE}/api/cameras/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, stream_url, is_active: true })
+                });
+
+                if (res.ok) {
+                    showToast("Camera node registered successfully.", "success");
+                    document.getElementById('add-camera-form').reset();
+                    loadCameras();
+                } else {
+                    const err = await res.json();
+                    showToast(err.detail || "Registration failed.", "error");
+                }
+            } catch (err) {
+                showToast("Failed to connect to backend api.", "error");
+            }
+        }
+
+        async function toggleCamera(id, isActive) {
+            try {
+                const action = isActive ? 'stop' : 'start';
+                const res = await fetch(`${API_BASE}/api/cameras/${id}/${action}`, {
+                    method: 'POST'
+                });
+
+                if (res.ok) {
+                    showToast(`Stream ${action}ed successfully.`, "success");
+                    loadCameras();
+                } else {
+                    showToast("Error updating stream state.", "error");
+                }
+            } catch (err) {
+                showToast("API connection error.", "error");
+            }
+        }
+
+        async function deleteCamera(id) {
+            if (!confirm("Are you sure you want to remove this camera node?")) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/cameras/${id}`, {
+                    method: 'DELETE'
+                });
+                if (res.ok) {
+                    showToast("Camera node deleted.", "success");
+                    loadCameras();
+                    // Reset selector if deleted camera was selected
+                    const selector = document.getElementById('camera-selector');
+                    if (selector.value == id) {
+                        selector.value = "";
+                        switchActiveCamera();
+                    }
+                }
+            } catch (err) {
+                showToast("API connection error.", "error");
+            }
+        }
+
+        // Identities operations
+        async function loadIdentities() {
+            try {
+                const res = await fetch(`${API_BASE}/api/identities/`);
+                const data = await res.json();
+                
+                const tableBody = document.getElementById('identity-table-body');
+                tableBody.innerHTML = '';
+                
+                data.forEach(id => {
+                    const tr = document.createElement('tr');
+                    const enrolledDate = new Date(id.created_at).toLocaleDateString();
+                    tr.innerHTML = `
+                        <td><strong>${id.name}</strong></td>
+                        <td style="font-family: monospace; font-size: 0.75rem;">${id.image_path}</td>
+                        <td>${enrolledDate}</td>
+                        <td>
+                            <button class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="deleteIdentity(${id.id})">
+                                Delete
+                            </button>
+                        </td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            } catch (err) {
+                showToast("Failed to load enrolled list.", "error");
+            }
+        }
+
+        async function enrollIdentity(event) {
+            event.preventDefault();
+            const name = document.getElementById('subject-name').value;
+            const fileInput = document.getElementById('subject-file');
+            
+            if (fileInput.files.length === 0) {
+                showToast("Please choose an image file first.", "error");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("name", name);
+            formData.append("file", fileInput.files[0]);
+
+            showToast("Processing facial features (please wait)...", "success");
+
+            try {
+                const res = await fetch(`${API_BASE}/api/identities/enroll`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (res.ok) {
+                    showToast(`Subject '${name}' enrolled successfully.`, "success");
+                    document.getElementById('enroll-form').reset();
+                    loadIdentities();
+                } else {
+                    const err = await res.json();
+                    showToast(err.detail || "Enrollment failed.", "error");
+                }
+            } catch (err) {
+                showToast("API connection error.", "error");
+            }
+        }
+
+        async function deleteIdentity(id) {
+            if (!confirm("Are you sure you want to delete this enrolled target?")) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/identities/${id}`, {
+                    method: 'DELETE'
+                });
+                if (res.ok) {
+                    showToast("Identity deleted.", "success");
+                    loadIdentities();
+                }
+            } catch (err) {
+                showToast("API connection error.", "error");
+            }
+        }
+
+        // Historical logs
+        async function loadAlertHistory() {
+            try {
+                const res = await fetch(`${API_BASE}/api/alerts/?limit=30`);
+                const data = await res.json();
+                
+                const tableBody = document.getElementById('history-table-body');
+                tableBody.innerHTML = '';
+                
+                if (data.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">No database alerts recorded yet.</td></tr>';
+                    return;
+                }
+
+                data.forEach(item => {
+                    const dateStr = new Date(item.created_at).toLocaleString();
+                    const isUnknown = item.label.toLowerCase() === 'unknown';
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="color: var(--text-secondary);">${dateStr}</td>
+                        <td>${item.camera ? item.camera.name : 'Unknown Camera'}</td>
+                        <td>
+                            <span class="alert-badge ${isUnknown ? 'badge-unknown' : 'badge-known'}">
+                                ${item.label}
+                            </span>
+                        </td>
+                        <td><strong>${(item.confidence * 100).toFixed(0)}%</strong></td>
+                        <td style="font-family: monospace; font-size: 0.75rem; color: var(--accent-cyan);">${item.bbox}</td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            } catch (err) {
+                showToast("Failed to load alert log.", "error");
+            }
+        }
+
+        // Toast Helpers
+        function showToast(message, type = "success") {
+            const toast = document.getElementById('toast');
+            toast.className = `toast toast-${type} show`;
+            toast.innerText = message;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+# ─────────────────────────────────────────────
+# R.O.D.S — Requirements
+# Real-Time Object Detection System
+# ─────────────────────────────────────────────
+
+# Core API framework
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+python-multipart==0.0.9
+
+# Async utilities
+anyio==4.3.0
+
+# Video / Image processing
+opencv-python==4.9.0.80
+Pillow==10.3.0
+numpy==1.26.4
+
+# Object detection (YOLO)
+ultralytics==8.2.18
+
+# Face recognition & Landmarks
+insightface==0.7.3
+onnxruntime==1.17.3
+mediapipe==0.10.14
+
+# Database ORM
+SQLAlchemy==2.0.30
+aiosqlite==0.20.0
+
+# Configuration & Networking
+python-dotenv==1.0.1
+httpx==0.27.0
+playsound==1.3.0
+
+# Pydantic (FastAPI uses this internally)
+pydantic==2.7.1
+pydantic-settings==2.2.1
+
+# Utilities
+loguru==0.7.2
+scipy==1.13.0
+scikit-learn==1.4.2
