@@ -1,0 +1,36 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload & Detect | R.O.D.S</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="overlay"></div>
+
+    <div class="sidebar">
+        <h2>R.O.D.S</h2>
+        <ul>
+            <li><a href="/">🏠 Home</a></li>
+            <li><a href="/upload">📸 Upload & Detect</a></li>
+            <li><a href="/live">🎥 Live Detection</a></li>
+            <li><a href="/logs">🗃 Detection Logs</a></li>
+        </ul>
+    </div>
+
+    <div class="main">
+        <h1 class="glow">Upload Image for Object/Face Detection</h1>
+
+        <form action="/upload" method="POST" enctype="multipart/form-data" class="prediction-form">
+            <input type="file" name="file" accept="image/*" required>
+            <button class="btn" type="submit">Analyze 🧠</button>
+        </form>
+
+        {% if result %}
+            <h2 class="glow">Detection Result:</h2>
+            <p>{{ result }}</p>
+        {% endif %}
+    </div>
+</body>
+</html>

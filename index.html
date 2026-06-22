@@ -1,0 +1,27 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>R.O.D.S - Real-Time Object Detection System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="overlay"></div>
+
+  <div class="sidebar">
+    <h2>R.O.D.S</h2>
+    <ul>
+      <li><a href="/">🏠 Home</a></li>
+      <li><a href="/upload">📸 Upload</a></li>
+      <li><a href="/live">🎥 Live Feed</a></li>
+      <li><a href="/logs">🧾 Logs</a></li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <h1 class="glow">REAL-TIME OBJECT DETECTION SYSTEM</h1>
+    <p class="scan">Initializing AI Core...</p>
+    <button onclick="window.location.href='/upload'" class="btn">Start Detection</button>
+  </div>
+</body>
+</html>

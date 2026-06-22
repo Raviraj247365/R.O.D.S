@@ -1,0 +1,28 @@
+# --- Core Dependencies ---
+flask
+flask_sqlalchemy
+werkzeug
+jinja2
+
+# --- AI & Face Recognition (GPU Enabled) ---
+insightface
+onnxruntime-gpu
+opencv-python
+numpy
+pillow
+
+# --- Voice & NLP (for future JARVIS expansion) ---
+speechrecognition
+pyttsx3
+torch
+torchaudio
+sounddevice
+scipy
+
+# --- Database & Utilities ---
+requests
+
+# --- Optional (Performance & Environment) ---
+python-dotenv
+flask-cors
+

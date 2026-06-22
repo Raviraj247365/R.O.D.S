@@ -1,0 +1,88 @@
+ body {
+  margin: 0;
+  background: radial-gradient(circle at top left, #021526, #000);
+  color: #00ffff;
+  font-family: 'Orbitron', sans-serif;
+  overflow: hidden;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 100%;
+  width: 220px;
+  background: rgba(0, 10, 20, 0.9);
+  box-shadow: 0 0 10px #00ffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sidebar h2 {
+  color: #00ffff;
+  margin-top: 20px;
+  text-shadow: 0 0 15px #00ffff;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+  width: 100%;
+  text-align: center;
+}
+
+.sidebar ul li {
+  margin: 20px 0;
+}
+
+.sidebar ul li a {
+  color: #00ffff;
+  text-decoration: none;
+  font-size: 18px;
+  transition: 0.3s;
+}
+
+.sidebar ul li a:hover {
+  color: white;
+  text-shadow: 0 0 10px #00ffff;
+}
+
+.main {
+  margin-left: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+
+.glow {
+  text-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff;
+  font-size: 28px;
+}
+
+.btn {
+  margin-top: 30px;
+  padding: 10px 30px;
+  background: transparent;
+  border: 2px solid #00ffff;
+  color: #00ffff;
+  font-size: 18px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  background: #00ffff;
+  color: black;
+  box-shadow: 0 0 15px #00ffff;
+}
+
+.overlay {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: url('/static/assets/futuristic_bg.gif') no-repeat center center/cover;
+  opacity: 0.2;
+  z-index: -1;
+}
